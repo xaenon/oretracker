@@ -9,6 +9,15 @@ jobs:
         with: { distribution: temurin, java-version: '25' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: current }
-      - run: gradle build
+      - name: Find the project and build it
+        run: |
+          if [ -z "$(find . -name settings.gradle)" ]; then
+            for z in *.zip *.jar; do
+              if [ -f "$z" ]; then unzip -o -q "$z"; fi
+            done
+          fi
+          ls -R
+          cd "$(dirname "$(find . -name settings.gradle | head -n 1)")"
+          gradle build
       - uses: actions/upload-artifact@v4
-        with: { name: oretracker-jar, path: build/libs/*.jar }
+        with: { name: oretracker-jar, path: '**/build/libs/*.jar' }
